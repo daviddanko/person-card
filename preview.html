@@ -18,6 +18,7 @@
   <div style="width: 400px"><p class="label">Two people · defaults</p><div id="c1"></div></div>
   <div style="width: 400px"><p class="label">Away: street and city · show_charging, battery_colors, show_since</p><div id="c2"></div></div>
   <div style="width: 400px"><p class="label">text_style: outline</p><div id="c4"></div></div>
+  <div style="width: 400px"><p class="label">text_size: very-small · small · large · very-large</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></div></div>
   <div style="width: 190px"><p class="label">One person, no photo</p><div id="c3"></div></div>
 </div>
 
@@ -76,6 +77,7 @@
   mount("c1", { people: [{ entity: "person.david" }, { entity: "person.anna" }] });
   mount("c2", { people: [{ entity: "person.david" }, { entity: "person.away" }], show_charging: true, battery_colors: true, show_since: true });
   mount("c4", { people: [{ entity: "person.david" }, { entity: "person.away" }], text_style: "outline" });
+  ["very-small", "small", "large", "very-large"].forEach((t, i) => mount("s" + (i + 1), { entity: i % 2 ? "person.away" : "person.david", text_size: t, aspect_ratio: "4/3" }));
   mount("c3", { entity: "person.noimg", battery_entity: "sensor.iphone_battery_level" });
 </script>
 </body>

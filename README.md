@@ -60,6 +60,7 @@ Battery and street/city are on; everything else is opt-in.
 | `show_since`        | `false`  | "since 14:32", "since yesterday", … under the place                |
 | `tap_action`        | `none`   | `more-info` opens the person's details                             |
 | `text_style`        | `shadow` | `shadow`: a soft dark gradient behind the text. `outline`: a black outline around the text and no gradient |
+| `text_size`         | `medium` | `very-small`, `small`, `medium`, `large` or `very-large` (or a number in px for the main line) |
 | `aspect_ratio`      | `3/4`    | Tile shape, e.g. `1/1` or `2/3`                                    |
 | `columns`           | all      | Tiles per row with several people                                  |
 

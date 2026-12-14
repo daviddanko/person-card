@@ -19,7 +19,11 @@ const DEFAULTS = {
   // shadow: soft gradient behind the text. outline: a black outline around the
   // text and no gradient (the classic picture-elements look).
   text_style: "shadow",
+  text_size: "medium",
 };
+
+// Main line size in px; the lines under it and the bolt scale with it.
+const TEXT_SIZES = { "very-small": 12, small: 14.5, medium: 17, large: 20, "very-large": 24 };
 
 // Keys that belong to one person. With one person they sit at the top of the
 // config; with several, each entry of `people` has its own.
@@ -274,10 +278,11 @@ class PersonCard extends HTMLElement {
     const c = this._config;
     const n = this._people.length;
     const cols = Math.max(1, Math.min(n, Number(c.columns) || n));
+    const size = TEXT_SIZES[c.text_size] || Number(c.text_size) || TEXT_SIZES.medium;
     const ratio = String(c.aspect_ratio || DEFAULTS.aspect_ratio).replace(/[^\d./\s]/g, "") || DEFAULTS.aspect_ratio;
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; }
+        :host { display: block; --pc-size: ${size}px; }
         .grid { display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: var(--person-card-gap, 12px); }
         .tile {
           position: relative; overflow: hidden; aspect-ratio: ${ratio};
@@ -298,14 +303,14 @@ class PersonCard extends HTMLElement {
         .info {
           position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
           display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
-          padding: 0 14px 12px; text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+          padding: 0 calc(var(--pc-size) * 0.8) calc(var(--pc-size) * 0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.5);
         }
         .where { min-width: 0; }
-        .place, .battery { font-size: 17px; font-weight: 700; line-height: 1.25; }
+        .place, .battery { font-size: var(--pc-size); font-weight: 700; line-height: 1.25; }
         .place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sub { font-size: 12.5px; font-weight: 500; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+        .sub { font-size: calc(var(--pc-size) * 0.74); font-weight: 500; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
         .battery { display: flex; align-items: center; flex: none; font-variant-numeric: tabular-nums; }
-        .battery ha-icon { --mdc-icon-size: 16px; margin-right: 1px; }
+        .battery ha-icon { --mdc-icon-size: calc(var(--pc-size) * 0.95); margin-right: 1px; }
         .outline .shade { display: none; }
         .outline .info {
           text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
@@ -386,6 +391,21 @@ const OPTIONS_SCHEMA = [
           },
         },
       },
+      {
+        name: "text_size",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "very-small", label: "Very small" },
+              { value: "small", label: "Small" },
+              { value: "medium", label: "Medium" },
+              { value: "large", label: "Large" },
+              { value: "very-large", label: "Very large" },
+            ],
+          },
+        },
+      },
       { name: "columns", selector: { number: { min: 1, max: 6, mode: "box" } } },
     ],
   },
@@ -401,6 +421,7 @@ const OPTIONS_LABELS = {
   tap_action: "Tap",
   aspect_ratio: "Tile shape",
   text_style: "Text style",
+  text_size: "Text size",
   columns: "Columns (default: all in one row)",
 };
 
