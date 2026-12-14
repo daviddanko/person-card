@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>person-card preview</title>
+<style>
+  body { margin: 0; padding: 24px; background: #111111; font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+         color: #e1e1e1; --ha-card-border-radius: 22px; }
+  h1 { font-size: 16px; font-weight: 500; color: #9b9b9b; margin: 0 0 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .label { font-size: 12px; color: #777; margin: 0 0 6px 4px; }
+</style>
+</head>
+<body>
+<h1>person-card — preview with sample data (not Home Assistant)</h1>
+<div class="row">
+  <div style="width: 400px"><p class="label">Two people · defaults</p><div id="c1"></div></div>
+  <div style="width: 400px"><p class="label">Away: street and city · show_charging, battery_colors, show_since</p><div id="c2"></div></div>
+  <div style="width: 190px"><p class="label">One person, no photo</p><div id="c3"></div></div>
+</div>
+
+<script>
+  // Stand-ins for HA's built-in elements so the card renders outside HA.
+  customElements.define("ha-icon", class extends HTMLElement {
+    connectedCallback() {
+      this.style.display = "inline-flex";
+      const size = getComputedStyle(this).getPropertyValue("--mdc-icon-size").trim() || "24px";
+      this.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor"><path d="M11 15H6l7-14v8h5l-7 14v-8z"/></svg>`;
+    }
+  });
+  customElements.define("ha-card", class extends HTMLElement {});
+  // Sample "photos": drawn scenes, so the preview needs no image files.
+  const scene = (sky, ground, body) => "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+      <rect width="300" height="400" fill="url(#s)"/><rect y="250" width="300" height="150" fill="${ground}"/>
+      <circle cx="150" cy="170" r="52" fill="#d9b38c"/><path d="M50 400c0-80 45-140 100-140s100 60 100 140z" fill="${body}"/></svg>`);
+</script>
+<script src="dist/person-card.js"></script>
+<script>
+  const now = Date.now();
+  const st = (state, attributes = {}, ago = 2 * 3600e3) => ({ state, attributes, last_changed: new Date(now - ago).toISOString() });
+  const hass = {
+    locale: { language: "en", time_format: "24", time_zone: "local" },
+    formatEntityState: (s) => ({ home: "Home", not_home: "Away" })[s.state] || s.state,
+    entities: {
+      "device_tracker.iphone": { device_id: "d1" }, "sensor.iphone_battery_level": { device_id: "d1" },
+      "sensor.iphone_battery_state": { device_id: "d1" }, "sensor.iphone_geocoded_location": { device_id: "d1" },
+      "device_tracker.pixel": { device_id: "d2" }, "sensor.pixel_battery_level": { device_id: "d2" },
+      "binary_sensor.pixel_is_charging": { device_id: "d2" }, "sensor.pixel_geocoded_location": { device_id: "d2" },
+    },
+    states: {
+      "person.david": st("home", { friendly_name: "David", source: "device_tracker.iphone", entity_picture: scene(["#3f78d8", "#a9c8f0"], "#5d8a3a", "#2a2c33") }),
+      "person.anna": st("Anna's work", { friendly_name: "Anna", source: "device_tracker.pixel", entity_picture: scene(["#e9e6e0", "#cfcac2"], "#b8b2a8", "#6d6d6d") }, 5 * 3600e3),
+      "person.away": st("not_home", { friendly_name: "Anna", source: "device_tracker.pixel", entity_picture: scene(["#f0a35e", "#f7d9a8"], "#7a6a55", "#384a6b") }, 40 * 60e3),
+      "person.noimg": st("home", { friendly_name: "Jana Nováková" }),
+      "device_tracker.iphone": st("home"), "device_tracker.pixel": st("not_home"),
+      "sensor.iphone_battery_level": st("90", { device_class: "battery", unit_of_measurement: "%" }),
+      "sensor.iphone_battery_state": st("Not Charging"),
+      "sensor.pixel_battery_level": st("15", { device_class: "battery", unit_of_measurement: "%" }),
+      "binary_sensor.pixel_is_charging": st("on"),
+      "sensor.pixel_geocoded_location": st("Obchodná 12, 811 06 Bratislava, Slovakia", {
+        thoroughfare: "Obchodná", sub_thoroughfare: "12", locality: "Bratislava", country_name: "Slovakia" }),
+      "sensor.iphone_geocoded_location": st("Hlavná 5, 040 01 Košice, Slovakia", {
+        Thoroughfare: "Hlavná", "Sub Thoroughfare": "5", Locality: "Košice" }),
+    },
+  };
+  const mount = (id, config) => {
+    const el = document.createElement("person-card");
+    el.setConfig({ type: "custom:person-card", ...config });
+    el.hass = hass;
+    document.getElementById(id).appendChild(el);
+  };
+  mount("c1", { people: [{ entity: "person.david" }, { entity: "person.anna" }] });
+  mount("c2", { people: [{ entity: "person.david" }, { entity: "person.away" }], show_charging: true, battery_colors: true, show_since: true });
+  mount("c3", { entity: "person.noimg", battery_entity: "sensor.iphone_battery_level" });
+</script>
+</body>
+</html>
