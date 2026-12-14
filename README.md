@@ -48,7 +48,7 @@ people:
 
 ### Card options
 
-All extras are off by default.
+Battery and street/city are on; everything else is opt-in.
 
 | Option              | Default  | Description                                                        |
 |---------------------|----------|--------------------------------------------------------------------|
