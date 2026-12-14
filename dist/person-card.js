@@ -262,7 +262,6 @@ class PersonCard extends HTMLElement {
       <ha-card class="tile${c.tap_action === "more-info" ? " tappable" : ""}" data-entity="${escapeHtml(pid)}" title="${escapeHtml(name)}">
         <div class="initials">${escapeHtml(initials(name))}</div>
         ${bg}
-        <div class="shade"></div>
         <div class="info">
           <div class="where">
             <div class="place">${escapeHtml(place)}</div>
@@ -296,14 +295,13 @@ class PersonCard extends HTMLElement {
           position: absolute; inset: 0 0 20% 0; display: flex; align-items: center; justify-content: center;
           font-size: 44px; font-weight: 600; letter-spacing: 1px; color: rgba(255,255,255,0.55);
         }
-        .shade {
-          position: absolute; inset: 45% 0 0 0; z-index: 2;
-          background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.7));
-        }
         .info {
           position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+          background: linear-gradient(to top,
+            rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.52) 20%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.26) 58%,
+            rgba(0,0,0,0.14) 74%, rgba(0,0,0,0.05) 88%, rgba(0,0,0,0) 100%);
           display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
-          padding: 0 calc(var(--pc-size) * 0.8) calc(var(--pc-size) * 0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+          padding: calc(var(--pc-size) * 2.4) calc(var(--pc-size) * 0.8) calc(var(--pc-size) * 0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.5);
         }
         .where { min-width: 0; }
         .place, .battery { font-size: var(--pc-size); font-weight: 700; line-height: 1.25; }
@@ -311,12 +309,13 @@ class PersonCard extends HTMLElement {
         .sub { font-size: calc(var(--pc-size) * 0.74); font-weight: 500; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
         .battery { display: flex; align-items: center; flex: none; font-variant-numeric: tabular-nums; }
         .battery ha-icon { --mdc-icon-size: calc(var(--pc-size) * 0.95); margin-right: 1px; }
-        .outline .shade { display: none; }
         .outline .info {
-          text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+          background: none;
+          -webkit-text-stroke: calc(var(--pc-size) * 0.2) #000; paint-order: stroke fill;
+          text-shadow: 0 0 1px rgba(0,0,0,0.6);
         }
         .outline .sub { opacity: 1; }
-        .outline .battery ha-icon { filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
+        .outline .battery ha-icon { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 0.5px #000); }
         .battery.mid { color: #FFB340; }
         .battery.low { color: #FF6961; }
         .empty { display: flex; align-items: center; justify-content: center; }
