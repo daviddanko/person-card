@@ -61,7 +61,7 @@ Battery and street/city are on; everything else is opt-in.
 | `tap_action`        | `none`   | `more-info` opens the person's details                             |
 | `text_style`        | `shadow` | `shadow`: a soft dark gradient behind the text. `outline`: a black outline around the text and no gradient |
 | `text_size`         | `medium` | `very-small`, `small`, `medium`, `large` or `very-large` (or a number in px for the main line) |
-| `aspect_ratio`      | `3/4`    | Tile shape, e.g. `1/1` or `2/3`                                    |
+| `aspect_ratio`      | `3/4`    | Tile shape, e.g. `1/1` or `2/3`. The photo is cropped to fill it, so a photo of a different shape gets enlarged. `auto` keeps each photo's own shape (like a picture-elements card) |
 | `columns`           | all      | Tiles per row with several people                                  |
 
 ### Street and city

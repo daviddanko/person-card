@@ -228,7 +228,9 @@ class PersonCard extends HTMLElement {
       return `<ha-card class="tile empty"><div class="msg">${escapeHtml(pid ? `${pid} not found` : "Choose a person")}</div></ha-card>`;
     }
     const name = p.name || person.attributes.friendly_name || pid;
-    const image = p.image || person.attributes.entity_picture;
+    // HA serves uploaded person pictures as small thumbnails
+    // (/api/image/serve/<id>/512x512): ask for the original instead.
+    const image = p.image || String(person.attributes.entity_picture || "").replace(/^(\/api\/image\/serve\/[^/]+\/)[^/?]+/, "$1original");
 
     // Where: the zone (HA translates home/not_home), else street and city.
     let place = hass.formatEntityState ? hass.formatEntityState(person) : person.state;
@@ -278,11 +280,13 @@ class PersonCard extends HTMLElement {
     const n = this._people.length;
     const cols = Math.max(1, Math.min(n, Number(c.columns) || n));
     const size = TEXT_SIZES[c.text_size] || Number(c.text_size) || TEXT_SIZES.medium;
+    // auto: each tile takes its photo's own shape, like picture-elements.
+    const auto = c.aspect_ratio === "auto";
     const ratio = String(c.aspect_ratio || DEFAULTS.aspect_ratio).replace(/[^\d./\s]/g, "") || DEFAULTS.aspect_ratio;
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; --pc-size: ${size}px; }
-        .grid { display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: var(--person-card-gap, 12px); }
+        .grid { align-items: start; display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: var(--person-card-gap, 12px); }
         .tile {
           position: relative; overflow: hidden; aspect-ratio: ${ratio};
           border-radius: var(--ha-card-border-radius, 12px);
@@ -290,6 +294,7 @@ class PersonCard extends HTMLElement {
           color: #fff; isolation: isolate;
         }
         .tappable { cursor: pointer; }
+        ${auto ? `.tile:has(img) { aspect-ratio: auto; } .tile img { position: relative; height: auto; display: block; }` : ""}
         img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
         .initials {
           position: absolute; inset: 0 0 20% 0; display: flex; align-items: center; justify-content: center;
@@ -374,6 +379,7 @@ const OPTIONS_SCHEMA = [
               { value: "2/3", label: "Tall (2:3)" },
               { value: "1/1", label: "Square" },
               { value: "4/3", label: "Landscape (4:3)" },
+              { value: "auto", label: "The photo's own shape" },
             ],
           },
         },

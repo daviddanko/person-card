@@ -19,6 +19,7 @@
   <div style="width: 400px"><p class="label">Away: street and city · show_charging, battery_colors, show_since</p><div id="c2"></div></div>
   <div style="width: 400px"><p class="label">text_style: outline</p><div id="c4"></div></div>
   <div style="width: 400px"><p class="label">text_size: very-small · small · large · very-large</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></div></div>
+  <div style="width: 400px"><p class="label">aspect_ratio: auto (a wide and a tall photo)</p><div id="c5"></div></div>
   <div style="width: 190px"><p class="label">One person, no photo</p><div id="c3"></div></div>
 </div>
 
@@ -33,8 +34,8 @@
   });
   customElements.define("ha-card", class extends HTMLElement {});
   // Sample "photos": drawn scenes, so the preview needs no image files.
-  const scene = (sky, ground, body) => "data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+  const scene = (sky, ground, body, wide = false) => "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" ${wide ? 'width="400" height="300" ' : ""}preserveAspectRatio="xMidYMid slice">
       <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
       <rect width="300" height="400" fill="url(#s)"/><rect y="250" width="300" height="150" fill="${ground}"/>
       <circle cx="150" cy="170" r="52" fill="#d9b38c"/><path d="M50 400c0-80 45-140 100-140s100 60 100 140z" fill="${body}"/></svg>`);
@@ -78,6 +79,8 @@
   mount("c2", { people: [{ entity: "person.david" }, { entity: "person.away" }], show_charging: true, battery_colors: true, show_since: true });
   mount("c4", { people: [{ entity: "person.david" }, { entity: "person.away" }], text_style: "outline" });
   ["very-small", "small", "large", "very-large"].forEach((t, i) => mount("s" + (i + 1), { entity: i % 2 ? "person.away" : "person.david", text_size: t, aspect_ratio: "4/3" }));
+  hass.states["person.wide"] = st("home", { friendly_name: "Wide", source: "device_tracker.iphone", entity_picture: scene(["#3f78d8", "#a9c8f0"], "#5d8a3a", "#2a2c33", true) });
+  mount("c5", { people: [{ entity: "person.wide" }, { entity: "person.anna" }], aspect_ratio: "auto" });
   mount("c3", { entity: "person.noimg", battery_entity: "sensor.iphone_battery_level" });
 </script>
 </body>
