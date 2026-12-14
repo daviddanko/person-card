@@ -5,7 +5,7 @@
  * No build step: plain custom elements, single file.
  */
 (() => {
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.0.1";
 
 const DEFAULTS = {
   show_battery: true,
@@ -16,6 +16,9 @@ const DEFAULTS = {
   show_since: false,
   tap_action: "none",
   aspect_ratio: "3/4",
+  // shadow: soft gradient behind the text. outline: a black outline around the
+  // text and no gradient (the classic picture-elements look).
+  text_style: "shadow",
 };
 
 // Keys that belong to one person. With one person they sit at the top of the
@@ -303,12 +306,18 @@ class PersonCard extends HTMLElement {
         .sub { font-size: 12.5px; font-weight: 500; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
         .battery { display: flex; align-items: center; flex: none; font-variant-numeric: tabular-nums; }
         .battery ha-icon { --mdc-icon-size: 16px; margin-right: 1px; }
+        .outline .shade { display: none; }
+        .outline .info {
+          text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+        .outline .sub { opacity: 1; }
+        .outline .battery ha-icon { filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
         .battery.mid { color: #FFB340; }
         .battery.low { color: #FF6961; }
         .empty { display: flex; align-items: center; justify-content: center; }
         .msg { font-size: 14px; opacity: 0.7; padding: 16px; text-align: center; }
       </style>
-      <div class="grid">${this._people.map((p, i) => this._tile(p, i)).join("")}</div>`;
+      <div class="grid${c.text_style === "outline" ? " outline" : ""}">${this._people.map((p, i) => this._tile(p, i)).join("")}</div>`;
     if (c.tap_action === "more-info") {
       for (const el of this.shadowRoot.querySelectorAll(".tappable")) {
         el.addEventListener("click", () => {
@@ -365,6 +374,18 @@ const OPTIONS_SCHEMA = [
           },
         },
       },
+      {
+        name: "text_style",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "shadow", label: "Soft shadow" },
+              { value: "outline", label: "Black outline" },
+            ],
+          },
+        },
+      },
       { name: "columns", selector: { number: { min: 1, max: 6, mode: "box" } } },
     ],
   },
@@ -379,6 +400,7 @@ const OPTIONS_LABELS = {
   show_since: "Since when (\"since 14:32\")",
   tap_action: "Tap",
   aspect_ratio: "Tile shape",
+  text_style: "Text style",
   columns: "Columns (default: all in one row)",
 };
 

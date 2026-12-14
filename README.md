@@ -59,6 +59,7 @@ Battery and street/city are on; everything else is opt-in.
 | `battery_colors`    | `false`  | Orange at 30% or less, red at 15% or less                          |
 | `show_since`        | `false`  | "since 14:32", "since yesterday", … under the place                |
 | `tap_action`        | `none`   | `more-info` opens the person's details                             |
+| `text_style`        | `shadow` | `shadow`: a soft dark gradient behind the text. `outline`: a black outline around the text and no gradient |
 | `aspect_ratio`      | `3/4`    | Tile shape, e.g. `1/1` or `2/3`                                    |
 | `columns`           | all      | Tiles per row with several people                                  |
 
