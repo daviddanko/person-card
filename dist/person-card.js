@@ -5,7 +5,7 @@
  * No build step: plain custom elements, single file.
  */
 (() => {
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.0.0";
 
 const DEFAULTS = {
   show_battery: true,
